@@ -169,25 +169,23 @@ def _metric_column(model: str, metric: str) -> str:
     return f"{model.lower()}_{metric}"
 
 
+def _crossed_groups(frame: pd.DataFrame) -> Iterable[tuple[str, str, pd.DataFrame]]:
+    definitions = {
+        "support_x_item_age": ("support_bucket", "item_age_bucket"),
+        "support_x_modality": ("support_bucket", "modality"),
+        "history_x_recency": ("history_bucket", "recency_bucket"),
+        "support_x_popularity": ("support_bucket", "popularity_tier"),
+    }
+    for family, columns in definitions.items():
+        for values, subset in frame.groupby(list(columns), sort=True, observed=False):
+            if len(subset) >= 200:
+                yield family, " × ".join(map(str, values)), subset
+
+
 def performance_rows(
     frame: pd.DataFrame, *, crossed: bool = False
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    if crossed:
-        definitions = {
-            "support_x_item_age": ("support_bucket", "item_age_bucket"),
-            "support_x_modality": ("support_bucket", "modality"),
-            "history_x_recency": ("history_bucket", "recency_bucket"),
-            "support_x_popularity": ("support_bucket", "popularity_tier"),
-        }
-        groups = []
-        for family, columns in definitions.items():
-            for values, subset in frame.groupby(
-                list(columns), sort=True, observed=False
-            ):
-                if len(subset) >= 200:
-                    groups.append((family, " × ".join(map(str, values)), subset))
-    else:
-        groups = list(_groups(frame))
+    groups = _crossed_groups(frame) if crossed else _groups(frame)
     rows: list[dict[str, Any]] = []
     uncertainty: list[dict[str, Any]] = []
     for family, label, subset in groups:
@@ -227,10 +225,18 @@ def performance_rows(
                 }
             )
         for comparison, left, right in COMPARISONS:
+            ndcg_delta = (
+                subset[_metric_column(left, "ndcg_at_20")].to_numpy()
+                - subset[_metric_column(right, "ndcg_at_20")].to_numpy()
+            )
             for metric in METRICS:
                 delta = (
-                    subset[_metric_column(left, metric)].to_numpy()
-                    - subset[_metric_column(right, metric)].to_numpy()
+                    ndcg_delta
+                    if metric == "ndcg_at_20"
+                    else (
+                        subset[_metric_column(left, metric)].to_numpy()
+                        - subset[_metric_column(right, metric)].to_numpy()
+                    )
                 )
                 interval = paired_bootstrap(
                     delta,
@@ -255,10 +261,6 @@ def performance_rows(
                         "small_sample": len(subset) < 200,
                     }
                 )
-            ndcg_delta = (
-                subset[_metric_column(left, "ndcg_at_20")].to_numpy()
-                - subset[_metric_column(right, "ndcg_at_20")].to_numpy()
-            )
             accounting = win_tie_loss(ndcg_delta)
             gains = concentration(ndcg_delta)
             uncertainty.append(
