@@ -32,6 +32,7 @@ class ServingContractTests(unittest.TestCase):
         import pyarrow as pa
         import pyarrow.parquet as pq
         import torch
+
         from mosaic_rec.serving import ServingBackend, _load_histories
 
         events = [(i, 2, i + 1) for i in range(21)] + [(0, 1, 7)]
@@ -40,11 +41,11 @@ class ServingContractTests(unittest.TestCase):
             reversed_events = list(reversed(events))
             pq.write_table(
                 pa.table(
-                    dict(
-                        timestamp=[ts for ts, _, _ in reversed_events],
-                        user_id=[u for _, u, _ in reversed_events],
-                        item_id=[item for _, _, item in reversed_events],
-                    )
+                    {
+                        "timestamp": [ts for ts, _, _ in reversed_events],
+                        "user_id": [u for _, u, _ in reversed_events],
+                        "item_id": [item for _, _, item in reversed_events],
+                    }
                 ),
                 path,
             )
