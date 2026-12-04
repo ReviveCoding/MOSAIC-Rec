@@ -8,7 +8,7 @@ import hashlib
 import json
 import os
 import subprocess
-from collections import defaultdict
+from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -20,12 +20,38 @@ from pydantic import BaseModel, Field
 
 from mosaic_rec.pilot_mosaic import MosaicSequence, load_content
 
+HISTORY_LENGTH = 20
 BRANCHES = ("collaborative", "text", "image", "metadata")
 
 
 class RecommendRequest(BaseModel):
     user_id: int = Field(ge=0)
     k: int = Field(default=20, ge=1, le=100)
+
+
+def _load_histories(path: Path):
+    histories: dict[int, deque[tuple[int, int]]] = defaultdict(
+        lambda: deque(maxlen=HISTORY_LENGTH)
+    )
+    seen: dict[int, set[int]] = defaultdict(set)
+    counts: dict[int, int] = defaultdict(int)
+    fit = pq.read_table(
+        path,
+        columns=["timestamp", "user_id", "item_id"],
+    )
+    events = sorted(
+        zip(
+            fit["timestamp"].to_pylist(),
+            fit["user_id"].to_pylist(),
+            fit["item_id"].to_pylist(),
+        )
+    )
+    for _, user, item in events:
+        user, item = int(user), int(item)
+        histories[user].append((item, counts[item]))
+        seen[user].add(item)
+        counts[item] += 1
+    return histories, seen, counts
 
 
 class ServingBackend:
@@ -78,25 +104,9 @@ class ServingBackend:
             self.model = MosaicSequence(m["variant"], *content).to(self.device)
             self.model.load_state_dict(checkpoint_data["model"])
             self.model.eval()
-            self.histories: dict[int, list[tuple[int, int]]] = defaultdict(list)
-            self.seen: dict[int, set[int]] = defaultdict(set)
-            counts: dict[int, int] = defaultdict(int)
-            fit = pq.read_table(
-                Path(m["split_dir"]) / "FIT_VISIBLE.parquet",
-                columns=["timestamp", "user_id", "item_id"],
+            self.histories, self.seen, counts = _load_histories(
+                Path(m["split_dir"]) / "FIT_VISIBLE.parquet"
             )
-            events = sorted(
-                zip(
-                    fit["timestamp"].to_pylist(),
-                    fit["user_id"].to_pylist(),
-                    fit["item_id"].to_pylist(),
-                )
-            )
-            for _, user, item in events:
-                user, item = int(user), int(item)
-                self.histories[user].append((item, counts[item]))
-                self.seen[user].add(item)
-                counts[item] += 1
             first_seen = [2**63 - 1] * 19739
             with Path(m["source_csv"]).open(newline="") as handle:
                 for row in csv.DictReader(handle):
@@ -128,14 +138,15 @@ class ServingBackend:
         history = self.histories.get(user_id)
         if not history:
             raise KeyError(user_id)
-        recent = history[-20:]
         seq = torch.tensor(
-            [[x[0] for x in recent] + [0] * (20 - len(recent))], device=self.device
+            [[x[0] for x in history] + [0] * (HISTORY_LENGTH - len(history))],
+            device=self.device,
         )
         support = torch.tensor(
-            [[x[1] for x in recent] + [0] * (20 - len(recent))], device=self.device
+            [[x[1] for x in history] + [0] * (HISTORY_LENGTH - len(history))],
+            device=self.device,
         )
-        length = torch.tensor([len(recent)], device=self.device)
+        length = torch.tensor([len(history)], device=self.device)
         with torch.inference_mode(), torch.autocast("cuda", dtype=torch.bfloat16):
             return self.model.user_state(seq, support, length).float()[0]
 
