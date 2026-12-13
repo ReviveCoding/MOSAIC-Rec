@@ -25,7 +25,7 @@ from mosaic_rec.p2.models import (
     ContextRouterGate,
     MonotonicSupportGate,
 )
-from mosaic_rec.p2.router import align_expert_scores
+from mosaic_rec.p2.router import align_expert_scores, combine_router_seeds
 from mosaic_rec.p2.runtime import (
     exact_score,
     load_catalog,
@@ -245,7 +245,7 @@ def score_qualification(
                 image_present=image_present,
                 text_present=text_present,
             )
-            final_scores, weights, seq_values, content_values = [], [], [], []
+            raw_scores, weights = [], []
             for sequence, content, seq_catalog, content_catalog, gate in zip(
                 sequences, contents, sequence_catalogs, content_catalogs, gates
             ):
@@ -261,20 +261,11 @@ def score_qualification(
                         @ content_catalog.T
                     )
                     weight = gate(feature).float()
-                aligned = align_expert_scores(
-                    torch.stack([seq_score, content_score], dim=1),
-                    "rank_percentile_normalization",
-                )
-                final_scores.append(
-                    weight * aligned[:, 0] + (1 - weight) * aligned[:, 1]
-                )
+                raw_scores.extend((seq_score, content_score))
                 weights.append(weight)
-                seq_values.append(aligned[:, 0])
-                content_values.append(aligned[:, 1])
-            pending["weight"] = torch.stack(weights).mean(0)
-            pending["sequence"] = torch.stack(seq_values).mean(0)
-            pending["content"] = torch.stack(content_values).mean(0)
-            return torch.stack(final_scores, dim=1)
+
+            pending["seed_weights"] = torch.stack(weights, dim=1)
+            return torch.stack(raw_scores, dim=1)
 
         def diagnostic_batch(
             users: list[str], targets: list[int]
@@ -315,7 +306,9 @@ def score_qualification(
         item_ids=item_ids,
         first_seen=first_seen,
         score_batch=score_batch,
-        combine_scores=_ensemble,
+        combine_scores=(lambda scores: combine_router_seeds(scores, pending))
+        if diagnostic is not None
+        else _ensemble,
         diagnostic_batch=diagnostic,
         output=output,
         batch_size=64,

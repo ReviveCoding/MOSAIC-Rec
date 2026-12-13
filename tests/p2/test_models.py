@@ -129,3 +129,41 @@ def test_legacy_m1_removes_collaborative_branch_at_zero_support() -> None:
     assert torch.equal(fused[0, 2], torch.zeros(4))
     state = model.user_state(items, torch.tensor([[0, 3, 0]]), torch.tensor([2]))
     assert state.shape == (1, 4)
+
+
+def test_percentiles_ignore_masks_and_preserve_stable_ties():
+    from mosaic_rec.p2.router import _rank_percentile
+
+    values = torch.tensor([[0.8, 0.7, -torch.inf], [1.0, 1.0, torch.nan]])
+    expected = torch.tensor([[1.0, 0.0, -torch.inf], [0.0, 1.0, -torch.inf]])
+    assert torch.equal(_rank_percentile(values), expected)
+
+
+def test_routed_expert_alignment_cannot_see_future_or_history():
+    from mosaic_rec.p2.router import combine_router_seeds
+    from mosaic_rec.p2.runtime import exact_metric_summary
+
+    def run(future, history):
+        pending = {"seed_weights": torch.tensor([[[0.6, 0.6, 0, 1]]])}
+        result = exact_metric_summary(
+            queries={
+                "user_id": ["u"],
+                "target_item_id": ["A"],
+                "query_timestamp": [2],
+                "is_controlled_zero": [False],
+                "is_natural_zero": [False],
+                "is_warm": [True],
+            },
+            histories={"u": [4]},
+            item_ids=["A", "B", "later", "seen"],
+            first_seen=torch.tensor([1, 2, 3, 0]),
+            score_batch=lambda users: torch.tensor(
+                [[[3, 2, 0, 0], [1, 3, future, history]]]
+            ),
+            combine_scores=lambda scores: combine_router_seeds(scores, pending),
+            batch_size=1,
+        )
+        assert torch.isneginf(pending["content"][0, 2:]).all()
+        return result["all"]["ndcg_at_20"]
+
+    assert run(0, 0) == run(2, 0) == run(0, 2) == 1

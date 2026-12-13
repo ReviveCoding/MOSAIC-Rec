@@ -48,8 +48,13 @@ def _centered_temperature(
 
 
 def _rank_percentile(scores: torch.Tensor) -> torch.Tensor:
+    """Stable ascending ordinal ranks among eligible items only.
+
+    A finite singleton gets zero. Ties follow catalog order as before.
+    Sort masked values last so they cannot offset a finite item rank.
+    """
     finite = torch.isfinite(scores)
-    safe = torch.where(finite, scores, -torch.inf)
+    safe = torch.where(finite, scores, torch.inf)
     order = torch.argsort(safe, dim=-1, descending=False, stable=True)
     ranks = torch.empty_like(order)
     positions = torch.arange(
@@ -57,7 +62,8 @@ def _rank_percentile(scores: torch.Tensor) -> torch.Tensor:
     ).expand_as(order)
     ranks.scatter_(-1, order, positions)
     denominator = (finite.sum(dim=-1, keepdim=True) - 1).clamp_min(1)
-    percentile = ranks.to(scores.dtype) / denominator
+    dtype = torch.float64 if scores.dtype == torch.float64 else torch.float32
+    percentile = ranks.to(dtype) / denominator
     return torch.where(finite, percentile, -torch.inf)
 
 
@@ -74,6 +80,29 @@ def align_expert_scores(
     if method == "rank_percentile_normalization":
         return _rank_percentile(expert_scores)
     raise ValueError(f"Unknown score alignment: {method}")
+
+
+def blend_experts(
+    sequence: torch.Tensor, content: torch.Tensor, weight: torch.Tensor
+) -> torch.Tensor:
+    """A zero weight on a masked score must never introduce NaNs."""
+    valid = torch.isfinite(sequence) & torch.isfinite(content)
+    return torch.where(valid, weight * sequence + (1 - weight) * content, -torch.inf)
+
+
+def combine_router_seeds(
+    scores: torch.Tensor, pending: dict[str, torch.Tensor]
+) -> torch.Tensor:
+    """Called by exact_score after masking all raw sequence/content pairs."""
+    aligned = _rank_percentile(scores)
+    sequence, content = aligned[:, 0::2], aligned[:, 1::2]
+    weights = pending.pop("seed_weights")
+    if sequence.shape != content.shape or sequence.shape != weights.shape:
+        raise ValueError("Expected two expert score planes per seed")
+    pending["weight"] = weights.mean(1)
+    pending["sequence"] = sequence.mean(1)
+    pending["content"] = content.mean(1)
+    return _rank_percentile(blend_experts(sequence, content, weights)).mean(1)
 
 
 def hard_zero_combine(
