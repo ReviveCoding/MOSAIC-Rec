@@ -18,6 +18,10 @@ R4 combines separately trained sequence and content experts using pre-query supp
 
 The protocol uses exact full-catalog ranking, identical candidate semantics, immutable top-k artifacts, one-time protected-role access, deterministic paired bootstrap inference, and a canonical Parquet/DuckDB evidence warehouse.
 
+## Scope of the historical results
+
+The archived router runs aligned expert scores before filtering future and seen items. This could change current rankings. The scorer now filters both experts first, then ranks finite items from zero. Published router comparisons and robustness analyses are historical only. A new protocol must repeat development, qualification and final evaluation with fresh protected data before making new claims. The closed p2 decision and its artifacts remain unchanged.
+
 ## Locked primary results
 
 The one-time `LOCKED_FINAL` evaluation contained **25,367 queries**. Overall NDCG@20 is secondary and cannot override either primary gate.

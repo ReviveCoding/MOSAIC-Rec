@@ -21,7 +21,7 @@ from mosaic_rec.p2.models import (
     ContextRouterGate,
     MonotonicSupportGate,
 )
-from mosaic_rec.p2.router import align_expert_scores
+from mosaic_rec.p2.router import align_expert_scores, blend_experts
 from mosaic_rec.p2.runtime import (
     exact_metric_summary,
     exact_score,
@@ -316,9 +316,7 @@ def train_and_score_gate(
             str(common.get("alignment", "per_query_standardized_logits")),
             temperatures=tuple(common.get("temperatures", [1.0, 1.0])),
         )
-        return (
-            pending_weight * aligned[:, 0, :] + (1 - pending_weight) * aligned[:, 1, :]
-        )
+        return blend_experts(aligned[:, 0, :], aligned[:, 1, :], pending_weight)
 
     log = []
     best_metric = -float("inf")
