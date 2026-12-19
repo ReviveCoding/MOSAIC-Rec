@@ -1300,7 +1300,7 @@ def main() -> None:
     figures = output / "figures"
     tables.mkdir(parents=True, exist_ok=True)
     figures.mkdir(parents=True, exist_ok=True)
-    scratch = Path("/home/bjw-0/mosaic-rec-work")
+    scratch = Path.home() / "mosaic-rec-work"
     locked_paths = {
         "B7": scratch / "locked/f00_b7_bert4rec_t3_per_user.parquet",
         "B4": scratch / "locked/f00_b4_two_tower_t3_per_user.parquet",

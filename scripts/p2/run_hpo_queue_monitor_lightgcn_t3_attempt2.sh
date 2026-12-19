@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-repo=/mnt/c/Users/bjw-0/Downloads/MOSAIC-Rec
-scratch=/home/bjw-0/mosaic-rec-work/p2
-python=/home/bjw-0/mosaic-rec-work/.venv/bin/python
+repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
+scratch="$HOME/mosaic-rec-work/p2"
+python="$HOME/mosaic-rec-work/.venv/bin/python"
 monitor="$scratch/hpo/monitoring/lightgcn_t3_attempt2.log"
 receipt="$repo/evidence/p2/p2-e00-lightgcn_t3.json"
 trial_log="$scratch/hpo/logs/lightgcn_t3_attempt2.log"

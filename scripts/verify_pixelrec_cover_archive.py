@@ -12,7 +12,7 @@ from pathlib import Path
 import py7zr
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRATCH = Path("/home/bjw-0/mosaic-rec-work")
+SCRATCH = Path.home() / "mosaic-rec-work"
 DATA = SCRATCH / "data/pixelrec50k"
 ARCHIVE = DATA / "cover.7z"
 METADATA = DATA / "item_info.csv"

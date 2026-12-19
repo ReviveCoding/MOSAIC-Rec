@@ -1253,7 +1253,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--repo", type=Path, required=True)
     parser.add_argument(
-        "--scratch", type=Path, default=Path("/home/bjw-0/mosaic-rec-work/p2")
+        "--scratch", type=Path, default=(Path.home() / "mosaic-rec-work/p2")
     )
     args = parser.parse_args()
     repo = args.repo.resolve()

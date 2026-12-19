@@ -99,7 +99,7 @@ def main() -> None:
             "fit_visible": split["outputs"]["FIT_VISIBLE"],
             "qualification": split["outputs"]["QUALIFICATION"],
             "controlled_cold_ids": {
-                "path": "/home/bjw-0/mosaic-rec-work/data/microlens-100k/split_p1/controlled_cold_item_ids.txt",
+                "path": f"{Path.home()}/mosaic-rec-work/data/microlens-100k/split_p1/controlled_cold_item_ids.txt",
                 "sha256": split["cold_cohort_sha256"],
                 "count": split["cold_cohort_count"],
             },

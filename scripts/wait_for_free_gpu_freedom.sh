@@ -23,4 +23,4 @@ if nvidia-smi --query-compute-apps=pid --format=csv,noheader | grep -q '[0-9]' |
   exit 3
 fi
 
-exec bash /mnt/c/Users/bjw-0/Downloads/MOSAIC-Rec/scripts/run_freedom_reference_attempt2.sh
+exec bash "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"/scripts/run_freedom_reference_attempt2.sh

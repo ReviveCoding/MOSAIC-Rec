@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-repo=/mnt/c/Users/bjw-0/Downloads/MOSAIC-Rec
-scratch=/home/bjw-0/mosaic-rec-work/p2
+repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
+scratch="$HOME/mosaic-rec-work/p2"
 router=${1:?usage: run_gate_queue.sh R3|R4 attempt}
 attempt=${2:?usage: run_gate_queue.sh R3|R4 attempt}
 case "$router" in
@@ -39,7 +39,7 @@ while [[ "$idle" -lt 6 ]]; do
 done
 cd "$repo"
 export PYTHONPATH=.:src
-/home/bjw-0/mosaic-rec-work/.venv/bin/python scripts/p2/run_gate_pilot.py "$router" \
+"$HOME/mosaic-rec-work/.venv/bin/python" scripts/p2/run_gate_pilot.py "$router" \
   --repo . \
   --ladder configs/p2/router_ladder.json \
   --pilot-config configs/p2/development_pilots_attempt2.json \

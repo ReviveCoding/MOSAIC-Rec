@@ -13,7 +13,7 @@ import numpy as np
 import pyarrow.parquet as pq
 
 ROOT = Path(__file__).resolve().parents[1]
-SPLIT = Path("/home/bjw-0/mosaic-rec-work/data/microlens-100k/split_p1")
+SPLIT = Path.home() / "mosaic-rec-work/data/microlens-100k/split_p1"
 OUTPUT = ROOT / "evidence/f03_f05_locked_slices_p1.json"
 RECEIPTS = {
     "C_seq": ROOT / "evidence/f00_locked_p1_b7_bert4rec_t3.json",

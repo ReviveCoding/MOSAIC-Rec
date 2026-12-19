@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRATCH = Path("/home/bjw-0/mosaic-rec-work")
+SCRATCH = Path.home() / "mosaic-rec-work"
 PY = SCRATCH / ".venv/bin/python"
 SPLIT = SCRATCH / "data/microlens-100k/split_p1"
 SOURCE = SCRATCH / "data/microlens-100k/pairs.csv"

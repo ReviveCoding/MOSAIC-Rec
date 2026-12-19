@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -u -o pipefail
 
-ROOT=/mnt/c/Users/bjw-0/Downloads/MOSAIC-Rec
-SCRATCH=/home/bjw-0/mosaic-rec-work
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRATCH="$HOME/mosaic-rec-work"
 PY="$SCRATCH/.venv/bin/python"
 cd "$ROOT" || exit 2
 mkdir -p "$SCRATCH/evidence" "$SCRATCH/logs"
