@@ -96,3 +96,7 @@ Negative and invalid results remain part of the public scientific record. The ca
 ## Data and licensing
 
 Raw datasets and derived publisher assets are not redistributed. Dataset provenance, terms, citation requirements, derived-feature restrictions, and redistribution limits are documented in the repository's data and rights audits. TMDB content was excluded from model training and feature generation.
+
+## Local workspace
+
+Run the shell launchers from the WSL checkout. They locate the repository relative to the script and use `$HOME/mosaic-rec-work` for datasets, checkpoints and the shared GPU lock. For the RecBole smoke configuration, use that workspace as the working directory and pass the absolute path to `configs/recbole_smoke.yaml`. Resume from the saved run state for the selected study.

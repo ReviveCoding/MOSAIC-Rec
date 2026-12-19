@@ -148,10 +148,10 @@ def build_e05_manifest(repo: Path) -> dict[str, Any]:
         ),
         "locked_evaluation": {
             "role": "LOCKED_FINAL",
-            "query_manifest": "/home/bjw-0/mosaic-rec-work/p2/contexts/pixelrec50k/LOCKED_FINAL_QUERIES.parquet",
+            "query_manifest": f"{Path.home()}/mosaic-rec-work/p2/contexts/pixelrec50k/LOCKED_FINAL_QUERIES.parquet",
             "families": ["CSEQ_BERT4REC", "CCOLD_TWO_TOWER", "R4"],
             "outputs": {
-                family: f"/home/bjw-0/mosaic-rec-work/p2/locked_final/{family.lower()}_topk.parquet"
+                family: f"{Path.home()}/mosaic-rec-work/p2/locked_final/{family.lower()}_topk.parquet"
                 for family in ["CSEQ_BERT4REC", "CCOLD_TWO_TOWER", "R4"]
             },
             "access_policy": "open once after committed E05 guard PASS",

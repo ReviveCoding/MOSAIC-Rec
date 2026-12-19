@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PY=/home/bjw-0/mosaic-rec-work/.venv/bin/python
-ROOT=/mnt/c/Users/bjw-0/Downloads/MOSAIC-Rec
-SCRATCH=/home/bjw-0/mosaic-rec-work
+PY="$HOME/mosaic-rec-work/.venv/bin/python"
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRATCH="$HOME/mosaic-rec-work"
 
 for variant in 1 2 3 4 5 6 7; do
   echo "Starting M${variant} on CUDA"

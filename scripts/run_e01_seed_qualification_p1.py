@@ -20,7 +20,7 @@ sys.path.insert(0, str(SCRIPT_DIR))
 import run_hpo_p1 as hpo
 
 MANIFEST = ROOT / "configs/e01_seed_qualification_p1.json"
-SCRATCH = Path("/home/bjw-0/mosaic-rec-work")
+SCRATCH = Path.home() / "mosaic-rec-work"
 
 RAW_DIR = SCRATCH / "e01_raw"
 CHECKPOINT_DIR = SCRATCH / "checkpoints"

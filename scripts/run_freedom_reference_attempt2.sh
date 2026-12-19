@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT=/mnt/c/Users/bjw-0/Downloads/MOSAIC-Rec
-SCRATCH=/home/bjw-0/mosaic-rec-work
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRATCH="$HOME/mosaic-rec-work"
 PY="$SCRATCH/.venv/bin/python"
 FEATURES="$SCRATCH/references/mmrec_micro_p1_freedom_attempt2"
 RECEIPT="$ROOT/evidence/microlens_freedom_mmrec_reference_attempt2.json"

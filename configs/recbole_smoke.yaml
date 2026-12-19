@@ -1,4 +1,4 @@
-data_path: /home/bjw-0/mosaic-rec-work/data/recbole_smoke
+data_path: data/recbole_smoke
 benchmark_filename: ~
 USER_ID_FIELD: user_id
 ITEM_ID_FIELD: item_id
@@ -32,4 +32,4 @@ gpu_id: 0
 seed: 20260920
 reproducibility: true
 show_progress: false
-checkpoint_dir: /home/bjw-0/mosaic-rec-work/checkpoints/recbole_smoke
+checkpoint_dir: checkpoints/recbole_smoke

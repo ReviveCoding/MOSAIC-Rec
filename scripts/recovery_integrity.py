@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pyarrow.parquet as pq
 
-ROOT = Path("/home/bjw-0/mosaic-rec-work")
+ROOT = Path.home() / "mosaic-rec-work"
 EVIDENCE = Path("evidence")
 
 

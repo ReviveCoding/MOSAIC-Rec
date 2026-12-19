@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-repo=/mnt/c/Users/bjw-0/Downloads/MOSAIC-Rec
-scratch=/home/bjw-0/mosaic-rec-work/p2
+repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
+scratch="$HOME/mosaic-rec-work/p2"
 model=${1:?usage: run_corrected_expert_queue.sh sequence|content}
 if [[ "$model" != sequence && "$model" != content ]]; then
   echo "model must be sequence or content" >&2
@@ -48,7 +48,7 @@ done
 
 cd "$repo"
 export PYTHONPATH=.:src
-/home/bjw-0/mosaic-rec-work/.venv/bin/python \
+"$HOME/mosaic-rec-work/.venv/bin/python" \
   scripts/p2/run_expert_pilot.py "$model" \
   --repo . \
   --config configs/p2/development_pilots_attempt2.json \

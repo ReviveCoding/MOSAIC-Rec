@@ -76,7 +76,7 @@ class ServingBackend:
             raise RuntimeError(
                 f"GPU occupied before serving startup: {current_processes}"
             )
-        lock = Path("/home/bjw-0/mosaic-rec-work/locks/gpu.lock")
+        lock = Path.home() / "mosaic-rec-work/locks/gpu.lock"
         lock.parent.mkdir(parents=True, exist_ok=True)
         self._lock_handle = lock.open("a+")
         try:
